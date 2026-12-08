@@ -1,6 +1,6 @@
 {
-  "name": "yarnie",
-  "version": "0.1.0",
+  "name": "cozyrow",
+  "version": "1.0.0",
   "private": true,
   "main": "index.ts",
   "scripts": {
@@ -16,6 +16,7 @@
     "@react-navigation/native": "*",
     "expo": "~58.0.23",
     "expo-clipboard": "~58.0.0",
+    "expo-splash-screen": "~58.0.13",
     "expo-status-bar": "~58.0.4",
     "react": "19.3.0",
     "react-native": "0.88.1",

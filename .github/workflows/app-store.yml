@@ -1,0 +1,92 @@
+# Builds CozyRow for the App Store on Expo's servers and sends it to TestFlight — no computer needed.
+# Run it from the Actions tab: "Build for App Store" → Run workflow.
+name: Build for App Store
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: app-store-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check setup
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          missing=""
+          for s in EXPO_TOKEN ASC_API_KEY ASC_KEY_ID ASC_ISSUER_ID; do
+            [ -z "${!s}" ] && missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repo secrets:$missing (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          if grep -q APPLE_TEAM_ID app.json || grep -q ASC_APP_ID eas.json; then
+            echo "::error::app.json / eas.json still have the APPLE_TEAM_ID or ASC_APP_ID placeholder."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install packages
+        run: |
+          npm install
+          npx expo install --fix
+          npx expo install expo-updates
+
+      - name: Prepare App Store Connect key
+        env:
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          printf '%s\n' "$ASC_API_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          node -e "
+            const fs = require('fs');
+            const eas = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
+            Object.assign(eas.submit.production.ios, {
+              ascApiKeyPath: process.env.RUNNER_TEMP + '/AuthKey.p8',
+              ascApiKeyIssuerId: process.env.ASC_ISSUER_ID,
+              ascApiKeyId: process.env.ASC_KEY_ID,
+            });
+            fs.writeFileSync('eas.json', JSON.stringify(eas, null, 2));
+          "
+          echo "TEAM_ID=$(node -e "console.log(require('./app.json').expo.ios.appleTeamId)")" >> "$GITHUB_ENV"
+
+      - name: Build on Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+        run: |
+          export EXPO_APPLE_TEAM_ID="$TEAM_ID"
+          npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --wait
+
+      - name: Send to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest submit --platform ios --profile production --latest --non-interactive --wait
+
+      - name: Summary
+        if: success()
+        run: |
+          {
+            echo "## Sent to TestFlight"
+            echo ""
+            echo "Apple usually finishes processing in 10–30 minutes. Then open the TestFlight app on your iPhone to install CozyRow,"
+            echo "or go to App Store Connect > Apps > CozyRow to submit it for review."
+          } >> "$GITHUB_STEP_SUMMARY"

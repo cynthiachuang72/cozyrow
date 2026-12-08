@@ -21,7 +21,7 @@ export const YARN_WEIGHTS: {
   { id: '7', name: 'Jumbo', alsoCalled: 'Roving', needles: '12.75 mm and up (US 17+)', hook: '15 mm and up (Q and up)' },
 ];
 
-// Older Yarnie versions saved weights by name; map them to the standard numbers.
+// Older versions saved weights by name; map them to the standard numbers.
 const LEGACY: Record<string, YarnWeight> = {
   lace: '0',
   fingering: '1',

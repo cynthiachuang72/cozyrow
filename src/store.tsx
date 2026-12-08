@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useReducer, useRef } from 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pattern, Project, Yarn } from './types';
 
+// Kept from the app's original name (Yarnie) so saved data is never lost.
 const STORAGE_KEY = 'yarnie:v1';
 
 export interface State {
@@ -75,7 +76,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .then((raw) => {
         if (raw) dispatch({ type: 'hydrate', state: JSON.parse(raw) });
       })
-      .catch((e) => console.warn('Yarnie: failed to load data', e))
+      .catch((e) => console.warn('CozyRow: failed to load data', e))
       .finally(() => {
         hydrated.current = true;
         setReady(true);
@@ -86,7 +87,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated.current) return;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((e) =>
-      console.warn('Yarnie: failed to save data', e),
+      console.warn('CozyRow: failed to save data', e),
     );
   }, [state]);
 

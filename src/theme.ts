@@ -1,4 +1,4 @@
-// Yarnie's cozy palette and spacing scale.
+// CozyRow's cozy palette and spacing scale.
 export const colors = {
   background: '#FFF7F2',
   card: '#FFFFFF',

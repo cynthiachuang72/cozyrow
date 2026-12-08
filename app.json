@@ -1,18 +1,34 @@
 {
   "expo": {
-    "name": "Yarnie",
+    "name": "CozyRow",
     "slug": "yarnie",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFF7F2",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.cynthiachuang.yarnie"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cynthiachuang.cozyrow",
+      "appleTeamId": "APPLE_TEAM_ID",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.cynthiachuang.yarnie"
+      "package": "com.cynthiachuang.cozyrow"
     },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF7F2"
+        }
+      ]
+    ],
     "runtimeVersion": {
       "policy": "sdkVersion"
     },
