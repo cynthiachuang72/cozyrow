@@ -6,3 +6,7 @@ web-build/
 .DS_Store
 ios/
 android/
+
+# Created during App Store builds only
+ci-secrets/
+credentials.json

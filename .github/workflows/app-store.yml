@@ -63,23 +63,41 @@ jobs:
             });
             fs.writeFileSync('eas.json', JSON.stringify(eas, null, 2));
           "
-          echo "TEAM_ID=$(node -e "console.log(require('./app.json').expo.ios.appleTeamId)")" >> "$GITHUB_ENV"
+
+      - name: Create Apple signing certificate for this build
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          export BUNDLE_ID=$(node -e "console.log(require('./app.json').expo.ios.bundleIdentifier)")
+          node ci/apple-signing.mjs setup
+          # Build with the credentials just created (kept out of git by .gitignore).
+          node -e "
+            const fs = require('fs');
+            const eas = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
+            eas.build.production.credentialsSource = 'local';
+            fs.writeFileSync('eas.json', JSON.stringify(eas, null, 2));
+          "
 
       - name: Build on Expo
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
-          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
-        run: |
-          export EXPO_APPLE_TEAM_ID="$TEAM_ID"
-          npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --wait
+          EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
+        run: npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --wait
 
       - name: Send to TestFlight
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: npx --yes eas-cli@latest submit --platform ios --profile production --latest --non-interactive --wait
+
+      - name: Remove this build's signing certificate
+        if: always()
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: node ci/apple-signing.mjs cleanup
 
       - name: Summary
         if: success()
