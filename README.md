@@ -59,6 +59,6 @@ src/
   Needs repo secrets `EXPO_TOKEN`, `ASC_API_KEY` (contents of the .p8 file), `ASC_KEY_ID`, `ASC_ISSUER_ID`,
   plus the Apple Team ID in `app.json` and the App Store Connect app ID in `eas.json`.
 - **Support & privacy pages:** `docs/` (GitHub Pages: Settings → Pages → main / docs)
-  - Support: https://cynthiachuang72.github.io/yarnie/
-  - Privacy: https://cynthiachuang72.github.io/yarnie/privacy.html
+  - Support: https://cynthiachuang72.github.io/cozyrow/
+  - Privacy: https://cynthiachuang72.github.io/cozyrow/privacy.html
 - **Icon:** `assets/icon.png` (1024×1024, no transparency); launch screen `assets/splash-icon.png`.

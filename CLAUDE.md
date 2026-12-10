@@ -1,6 +1,6 @@
 # CozyRow — notes for Claude
 
-CozyRow (formerly Yarnie; repo and Expo slug are still `yarnie`) is a cozy React Native + Expo (TypeScript) app for knitters and crocheters.
+CozyRow (formerly Yarnie; the repo is `cozyrow`, but the Expo project slug is still `yarnie`) is a cozy React Native + Expo (TypeScript) app for knitters and crocheters.
 The owner works on it entirely from her phone, so:
 
 - Explain changes in plain language and keep replies short.
@@ -11,7 +11,7 @@ The owner works on it entirely from her phone, so:
 ## App Store
 - Bundle ID `com.cynthiachuang.cozyrow`. `.github/workflows/app-store.yml` builds on EAS and submits to TestFlight (manual run).
 - Keep the AsyncStorage key `yarnie:v1` so saved data survives.
-- `docs/` holds the support and privacy pages (GitHub Pages).
+- `docs/` holds the support and privacy pages (GitHub Pages): https://cynthiachuang72.github.io/cozyrow/ and .../privacy.html
 
 ## Structure
 - `App.tsx` — bottom tabs (Counter, Projects, Patterns, Stash) and providers
