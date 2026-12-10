@@ -1,0 +1,23 @@
+--- install ---
+
+added 506 packages, and audited 507 packages in 6s
+
+45 packages are looking for funding
+  run `npm fund` for details
+
+5 vulnerabilities (4 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+--- expo install --fix ---
+Dependencies are up to date
+--- tsc ---
+--- expo-doctor ---
+Running 20 checks on your project...
+20/20 checks passed. No issues detected!
+Published. exp://u.expo.dev/c54907f1-1ef7-48f9-8ddf-e9e2f2aaa71f/group/137842c3-daa5-4abd-b812-0191e4953cfc
